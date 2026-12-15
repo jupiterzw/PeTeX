@@ -1,0 +1,99 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{lecture}[2026/12/15 PeTeX lecture notes]
+
+% PeTeX lecture palette
+\RequirePackage{xcolor}
+\definecolor{PeTeXTitle}{HTML}{DC322F}
+\definecolor{PeTeXAccent}{HTML}{268BD2}
+\definecolor{PeTeXBackground}{HTML}{FDF6E3}
+\definecolor{PeTeXText}{HTML}{073642}       % Body, header, footer and rules
+\definecolor{PeTeXMuted}{HTML}{93A1A1}
+\definecolor{PeTeXSecondary}{HTML}{5B767B}
+
+% Match the block palette in beamer.sty without loading the slide templates.
+\definecolor{PeTeXBlock}{HTML}{073642}
+\definecolor{PeTeXDefinition}{HTML}{65752B}
+\definecolor{PeTeXExample}{HTML}{356D93}
+\definecolor{PeTeXLemma}{HTML}{88681F}
+\definecolor{PeTeXCorollary}{HTML}{337B73}
+\definecolor{PeTeXFact}{HTML}{A64D2F}
+\definecolor{PeTeXProposition}{HTML}{A34770}
+\definecolor{PeTeXRemark}{HTML}{626393}
+
+\RequirePackage[margin=25mm,headheight=17pt,headsep=7mm,footskip=11mm]{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{enumitem}
+\RequirePackage{amsmath}
+\RequirePackage{amsthm}
+\RequirePackage[skins,breakable]{tcolorbox}
+\PassOptionsToPackage{no-math}{fontspec}
+\RequirePackage{xeCJK}
+\setmainfont{Palatino}
+\setCJKmainfont[AutoFakeBold]{STFangsong}
+
+\pagecolor{PeTeXBackground}
+\AtBeginDocument{\color{PeTeXText}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.5em}
+
+% Colour only the list labels, including nested lists.
+\setlist[itemize]{font=\color{PeTeXTitle}}
+\setlist[enumerate]{font=\color{PeTeXTitle}}
+
+% Running header and footer sit inside the page margins.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhfinit{\footnotesize\usefont{T1}{pcr}{m}{n}\color{PeTeXText}}
+\renewcommand{\headrulewidth}{.4pt}
+\renewcommand{\footrulewidth}{.4pt}
+\renewcommand{\headruleskip}{3pt}
+\renewcommand{\footruleskip}{3pt}
+
+% Make the current title and author available to the fields in lecture.tex.
+\newcommand{\PeTeXTopic}{}
+\newcommand{\PeTeXAuthor}{}
+\newcommand{\PeTeXTitle}[2]{%
+    \renewcommand{\PeTeXTopic}{#1}%
+    \renewcommand{\PeTeXAuthor}{#2}%
+    {\LARGE\bfseries\color{PeTeXTitle}#1\par}
+    \medskip
+}
+
+% Use Courier Bold only for the heading. Long statements can cross pages.
+\tcbset{petex block/.style={
+    blanker, breakable, left=8pt, bottom=.5mm,
+    beforeafter skip balanced=.8\baselineskip, coltext=PeTeXText,
+    coltitle=#1, fonttitle=\normalsize\usefont{T1}{pcr}{b}{n},
+    borderline west={2pt}{0pt}{#1}
+}}
+
+% All numbered statements share one counter. Starred forms never step it.
+\newcounter{theorem}
+\newcommand{\PeTeXTheorem}[3]{%
+    \newtcolorbox{#1}[1][]{%
+        petex block=#3, code={\refstepcounter{theorem}},
+        title={#2~\thetheorem\ifblank{##1}{}{ (##1)}}}%
+    \newtcolorbox{#1*}[1][]{%
+        petex block=#3, title={#2\ifblank{##1}{}{ (##1)}}}%
+}
+\PeTeXTheorem{theorem}{Theorem}{PeTeXTitle}
+\PeTeXTheorem{lemma}{Lemma}{PeTeXLemma}
+\PeTeXTheorem{corollary}{Corollary}{PeTeXCorollary}
+\PeTeXTheorem{fact}{Fact}{PeTeXFact}
+\PeTeXTheorem{problem}{Problem}{PeTeXBlock}
+\PeTeXTheorem{solution}{Solution}{PeTeXBlock}
+\PeTeXTheorem{definition}{Definition}{PeTeXDefinition}
+\PeTeXTheorem{definitions}{Definitions}{PeTeXDefinition}
+\PeTeXTheorem{proposition}{Proposition}{PeTeXProposition}
+\PeTeXTheorem{remark}{Remark}{PeTeXRemark}
+\PeTeXTheorem{example}{Example}{PeTeXExample}
+\PeTeXTheorem{examples}{Examples}{PeTeXExample}
+
+\newtcolorbox{block}[1]{petex block=PeTeXBlock, title={#1}}
+\renewcommand{\qedsymbol}{\textcolor{PeTeXMuted}{\rule{.65em}{.65em}}}
+\renewtcolorbox{proof}[1][\proofname]{
+    petex block=PeTeXMuted, title={#1.},
+    before upper={\pushQED{\qed}}, after upper={\popQED}
+}
+
+\endinput

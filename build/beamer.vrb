@@ -1,0 +1,18 @@
+\frametitle{Citations and footnotes}
+\small
+    Pair \verb|\cite{lecture}| with a matching \verb|\bibitem|. Use
+    \verb|\footnote{...}| for a short note.
+\begin{verbatim}
+\begin{thebibliography}{1}
+    \bibitem{lecture} Peter W.
+    \newblock \emph{PeTeX lecture notes}.
+    \newblock Path signatures.
+\end{thebibliography}
+\end{verbatim}
+    See the companion notes~\cite{lecture}.\footnote{Build the notes with \texttt{latexmk lecture.tex}.}
+    \footnotesize
+    \begin{thebibliography}{1}
+        \bibitem{lecture} Peter W.
+        \newblock \emph{PeTeX lecture notes}.
+        \newblock Path signatures.
+    \end{thebibliography}

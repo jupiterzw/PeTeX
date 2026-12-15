@@ -1,0 +1,415 @@
+% PeTeX | Presentation | UTF-8, XeLaTeX and STFangsong
+% Keep beamer.tex, beamer.sty and .latexmkrc together. Run: latexmk beamer.tex
+% For a new talk, keep the preamble and \PeTeXTitlePage. Replace the guide
+% with your own sections and frames. The palette helper is only for this demo.
+% Keep the English material separate from the optional Chinese section at the end.
+% Statement names (shared counter, optional [Title], append * to omit numbering):
+%   theorem, lemma, corollary, proposition, fact, remark, problem, solution,
+%   definition, definitions, example, examples.
+% Unnumbered: \begin{block}{Title} ... \end{block}, \begin{proof}[Heading] ... \end{proof}.
+\documentclass[aspectratio=43]{beamer}
+\usepackage{beamer}
+\usepackage{tikz} % Path diagrams
+
+% The short title and author appear in the footer. Keep both short enough to fit.
+\title[PeTeX Beamer]{PeTeX Beamer}
+\subtitle{Path signatures as a worked example}
+\author[Peter W.]{\href{https://www.jupiterzw.com}{Peter W.}}
+\institute{PeTeX Mathematics}
+\date{}
+\site[https://www.jupiterzw.com]{jupiterzw.com}
+% Optional cover image. Supply your own file before enabling this line.
+% \titlegraphic{\includegraphics[height=1cm]{logo.pdf}}
+
+% Demo only. Keep this drawing with the path examples that call \DemoPaths.
+\newcommand{\DemoPaths}{%
+    \begin{center}
+        \begin{tikzpicture}[scale=0.91,>=stealth]
+            \foreach \offset/\name/\ink/\route in {
+                0/X/PeTeXExample/{(0,0) -- (2,1)},
+                3.5/Y/PeTeXDefinition/{(0,0) -- (2,0) -- (2,1)},
+                7/Z/PeTeXFact/{(0,0) -- (0,1) -- (2,1)}} {
+                \begin{scope}[xshift=\offset cm]
+                    \draw[PeTeXText!25,thin,dashed] (0,0) rectangle (2,1);
+                    \fill[\ink] (0,0) circle (1.7pt);
+                    \draw[\ink,->,line width=1.4pt] \route;
+                    \node[below,PeTeXText] at (1,-.08) {$\name$};
+                \end{scope}
+            }
+        \end{tikzpicture}
+    \end{center}%
+}
+
+\begin{document}
+\PeTeXTitlePage
+
+\begin{frame}{Using this template}
+    Keep \texttt{beamer.tex}, \texttt{beamer.sty} and \texttt{.latexmkrc} in the same folder.
+    Run \texttt{latexmk beamer.tex} to build \texttt{build/beamer.pdf} with XeLaTeX.
+    \tableofcontents
+\end{frame}
+
+\section{Cover and footer}
+\begin{frame}[fragile]{Cover and footer}
+    \framesubtitle{Edit the preamble}
+\begin{verbatim}
+\title[Signatures]{Path Signatures}
+\subtitle{Three paths, one displacement}
+\author[Peter W.]{Peter W.}
+\institute{PeTeX Mathematics}
+\date{}
+\end{verbatim}
+    \begin{itemize}
+        \item Place \verb|\PeTeXTitlePage| after \verb|\begin{document}|.
+        \item The footer uses the short author, short title and frame count.
+        \item The bar below the header advances once per frame.
+        \item Use \verb|\begin{frame}[plain]{Title}| to hide the footer.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Contact links}
+    \framesubtitle{Choose the links to show on the cover}
+    Add these commands to the preamble in display order.
+    \small
+\begin{verbatim}
+\site[https://www.jupiterzw.com]{jupiterzw.com}
+\email[me@example.org]{Email}
+\github{username}
+\twitter{username}
+\PeTeXLink{https://example.org/notes}{Notes}
+\end{verbatim}
+    Use \verb|\site{https://example.org}| or \verb|\email{me@example.org}|
+    to display the destination itself. Supply a bare account name for GitHub or X.
+    For a link in a slide, use \verb|\href{URL}{label}|.
+\end{frame}
+
+\section{Frames, lists and mathematics}
+% A fragile frame can contain verbatim code. End the outer frame on its own line.
+\begin{frame}[fragile]{A minimal frame}
+    \framesubtitle{Use one section for a group of related slides}
+\begin{verbatim}
+\section{Path signatures}
+\begin{frame}{Level one}
+    \framesubtitle{Displacement}
+    A path $P$ goes from $(0,0)$ to $(2,1)$.
+    \[
+        S^{[1]}(P) = P_1-P_0 = (2,1).
+    \]
+    \alert{Which route?} \end{frame}
+\end{verbatim}
+    Use \verb|\begin{frame}[fragile]{Code}| for slides containing
+    \verb|\verb| or a \texttt{verbatim} environment.
+\end{frame}
+
+\begin{frame}{Level one}
+    \framesubtitle{Displacement}
+    A path $P$ goes from $(0,0)$ to $(2,1)$. Its signature starts with
+    $1$, followed by the displacement vector
+    \[
+        S^{[1]}(P) = P_1-P_0 = (2,1).
+    \]
+    \alert{Which route?}
+    \DemoPaths
+    \begin{itemize}
+        \item $X_t=(2t,t)$ follows a straight line on $[0,1]$.
+        \item The other two paths turn a corner.
+        \begin{itemize}
+            \item $Y$ moves right first.
+            \item $Z$ moves up first.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Level two}
+    \framesubtitle{The order of the moves}
+    For a piecewise linear path $P$, write $S^{ij}(P)=S(P)^{ij}_{0,1}$.
+    The coefficient for the word $12$ is
+    \[
+        S^{12}(P)=\int_0^1 (P_t^1-P_0^1)\,dP_t^2.
+    \]
+    For each upward step, how far right has the path already travelled?
+    \begin{itemize}
+        \item $Y$ rises one unit at horizontal position $2$, so $S^{12}(Y)=2$.
+        \item $Z$ rises one unit at horizontal position $0$, so $S^{12}(Z)=0$.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Lists and overlays}
+    \framesubtitle{Reveal the answer on the next click}
+    \small
+\begin{verbatim}
+\begin{enumerate}
+    \item Which path moves right first?
+    \item What is its coefficient for $12$?
+\end{enumerate}
+\uncover<2->{Path $Y$ has $S^{12}(Y)=2$.}
+\end{verbatim}
+    \begin{enumerate}
+        \item Which path moves right first?
+        \item What is its coefficient for $12$?
+    \end{enumerate}
+    \uncover<2->{Path $Y$ has $S^{12}(Y)=2$.}
+
+    Use \verb|itemize| for bullets. Nest another list inside an item for subpoints.
+\end{frame}
+
+\begin{frame}[fragile]{Aligned equations}
+    \framesubtitle{The straight path $X_t=(2t,t)$}
+    Use \verb|$...$| for inline mathematics and \verb|\[...\]| for a display.
+    Inside \verb|aligned|, put \verb|&| before each relation and \verb|\\| between rows.
+\begin{verbatim}
+\[
+    \begin{aligned}
+        S^{12}(X) &= \int_0^1 2t\,dt\\
+                  &= 1.
+    \end{aligned}
+\]
+\end{verbatim}
+    \[
+        \begin{aligned}
+            S^{12}(X) &= \int_0^1 2t\,dt\\
+                      &= 1.
+        \end{aligned}
+    \]
+\end{frame}
+
+\begin{frame}[fragile]{Tables and figures}
+    \framesubtitle{Compare the two orders of integration}
+    \small
+\begin{verbatim}
+\begin{tabular}{ccc}
+    Path & $S^{12}$ & $S^{21}$\\
+    \hline
+    $X$ & 1 & 1\\
+    $Y$ & 2 & 0\\
+    $Z$ & 0 & 2
+\end{tabular}
+\end{verbatim}
+    \begin{center}
+        \begin{tabular}{ccc}
+            Path & $S^{12}$ & $S^{21}$\\
+            \hline
+            $X$ & 1 & 1\\
+            $Y$ & 2 & 0\\
+            $Z$ & 0 & 2
+        \end{tabular}
+    \end{center}
+    To insert a figure, place the file next to \texttt{beamer.tex} and use
+    \verb|\includegraphics[width=.7\linewidth]{plot.pdf}|.
+\end{frame}
+
+\section{Blocks and theorem environments}
+\begin{frame}[fragile]{Choosing a block}
+    \framesubtitle{These three environments always take a title}
+    \small
+    \begin{block}{Question}
+        Can two paths have the same first level?
+    \end{block}
+    \begin{exampleblock}{Test case}
+        Paths $Y$ and $Z$ both have displacement $(2,1)$.
+    \end{exampleblock}
+    \begin{alertblock}{Common mistake}
+        Equal first levels do not guarantee equal signatures.
+    \end{alertblock}
+\begin{verbatim}
+\begin{block}{Question}
+    Can two paths have the same first level?
+\end{block}
+\end{verbatim}
+    Swap \verb|block| for \verb|exampleblock| or \verb|alertblock| in both tags.
+\end{frame}
+
+% All 12 theorem names shown below accept [Title] and a starred form.
+% Use a unique \label in a numbered statement. Never write a number by hand.
+\begin{frame}[fragile]{Numbering and references}
+    \small
+\begin{verbatim}
+\begin{theorem}[Translation]\label{thm:shift}
+    For constant $h$, $S(X+h)=S(X)$.
+\end{theorem}
+\begin{example*}
+    Take $h=(3,0)$ in Theorem~\ref{thm:shift}.
+\end{example*}
+\end{verbatim}
+    \begin{theorem}[Translation]\label{thm:shift}
+        For constant $h$, $S(X+h)=S(X)$.
+    \end{theorem}
+    \begin{example*}
+        Take $h=(3,0)$ in Theorem~\ref{thm:shift}.
+    \end{example*}
+    Use the lowercase heading as the environment name. All twelve types share a counter.
+    Brackets add a title. A star on both tags omits numbering.
+\end{frame}
+
+% Use columns with [T,onlytextwidth] for top alignment and a central gutter.
+\begin{frame}{Definitions and examples}
+    \framesubtitle{Two columns with matching pairs}
+    The signature collects iterated integrals indexed by words.
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.47\textwidth}
+            \begin{definition}[Word]
+                A word is an ordered list of coordinate indices.
+            \end{definition}
+            \begin{definitions}
+                Level $k$ collects words of length $k$. Truncation at $k$ keeps levels $0$ to $k$.
+            \end{definitions}
+        \end{column}
+        \begin{column}{.47\textwidth}
+            \begin{example}
+                The words $12$ and $21$ give different integration orders.
+            \end{example}
+            \begin{examples}
+                \raggedright
+                Level two has $11,12,21,22$. Truncation at two also keeps $\emptyset,1,2$.
+            \end{examples}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Building an argument}
+    \framesubtitle{The straight path $X_t=tx$ on $[0,1]$}
+    \begin{fact}
+        Each coordinate satisfies $dX_t^i=x^i\,dt$.
+    \end{fact}
+    \begin{lemma}
+        The region $0<u<v<1$ has area $1/2$.
+    \end{lemma}
+    \begin{theorem}[Level two]\label{thm:line}
+        For any pair of indices, $S^{ij}(X)=x^ix^j/2$.
+    \end{theorem}
+    \begin{proof}
+        Integrate the constant $x^ix^j$ over the triangle in the lemma.
+    \end{proof}
+\end{frame}
+
+\begin{frame}{Consequences}
+    \begin{corollary}
+        By Theorem~\ref{thm:line}, a straight path has $S^{12}=S^{21}$.
+    \end{corollary}
+    \begin{proposition}[Shuffle identity]
+        Every piecewise linear path in the plane satisfies
+        \[
+            S^{12}+S^{21}=S^1 S^2.
+        \]
+    \end{proposition}
+    \begin{remark*}
+        All three paths have $S^1S^2=2$. The horizontal and vertical moves
+        contribute in different orders, but each row of the table sums to $2$.
+    \end{remark*}
+\end{frame}
+
+\begin{frame}[fragile]{Questions and proofs}
+    \begin{problem}
+        If $S^{12}(Y)=2$ and $S^1(Y)S^2(Y)=2$, what is $S^{21}(Y)$?
+    \end{problem}
+    \begin{solution*}
+        The shuffle identity gives $S^{21}(Y)=2-2=0$.
+    \end{solution*}
+    The \verb|proof| environment is unnumbered. Set a custom heading in brackets.
+    The end marker appears automatically.
+    \small
+\begin{verbatim}
+\begin{proof}[Translation invariance]
+    For constant $h$, $d(X+h)=dX$.
+    All iterated integrals stay the same.
+\end{proof}
+\end{verbatim}
+\end{frame}
+
+\section{Colours and references}
+
+% Demo-only helper. Read the active xcolor value so the table follows style edits.
+\newcommand{\DemoColour}[2]{%
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.3pt}%
+     \fcolorbox{PeTeXMarker}{#1}{\rule{0pt}{1.1ex}\hspace{1.6em}}} &
+    \texttt{#1} &
+    \convertcolorspec{named}{#1}{HTML}\DemoHex\texttt{\#\DemoHex} &
+    #2\\
+}
+\begin{frame}[fragile]{Page and text colours}
+    \framesubtitle{The current values in beamer.sty}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.6}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+        & \textbf{Colour name} & \textbf{HEX} & \textbf{Use}\\
+        \hline
+        \DemoColour{PeTeXBackground}{Slide background}
+        \DemoColour{PeTeXText}{Body, header band and footer}
+        \DemoColour{PeTeXHeaderText}{Frame title and subtitle}
+        \DemoColour{PeTeXMarker}{Proofs and description labels}
+        \DemoColour{PeTeXAlert}{Title, alerts, theorems, lists, bar}
+        \DemoColour{PeTeXReferenceNote}{Reference labels and notes}
+        \DemoColour{PeTeXReferenceLocation}{Publication details}
+    \end{tabular*}
+    \par\medskip
+    \small
+    Use \verb|\alert{Check}| for \alert{Check} or apply a named colour locally
+    with \verb|\textcolor{PeTeXExample}{Case}| for \textcolor{PeTeXExample}{Case}.
+\end{frame}
+
+\begin{frame}[fragile]{Block colours}
+    \framesubtitle{Each heading and its left rule share a colour}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+        & \textbf{Colour name} & \textbf{HEX} & \textbf{Use}\\
+        \hline
+        \DemoColour{PeTeXBlock}{Blocks, problems and solutions}
+        \DemoColour{PeTeXDefinition}{Definition and definitions}
+        \DemoColour{PeTeXExample}{Example, examples and exampleblock}
+        \DemoColour{PeTeXLemma}{Lemma}
+        \DemoColour{PeTeXCorollary}{Corollary}
+        \DemoColour{PeTeXFact}{Fact}
+        \DemoColour{PeTeXProposition}{Proposition}
+        \DemoColour{PeTeXRemark}{Remark}
+    \end{tabular*}
+    \par\medskip
+    \small
+    Edit the HTML values in \verb|\definecolor| in \texttt{beamer.sty}.
+    To recolour both forms of a lemma for one talk, add this to the preamble.
+\begin{verbatim}
+\PeTeXTheoremColor{lemma}{PeTeXExample}
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]{Citations and footnotes}
+    \small
+    Pair \verb|\cite{lecture}| with a matching \verb|\bibitem|. Use
+    \verb|\footnote{...}| for a short note.
+\begin{verbatim}
+\begin{thebibliography}{1}
+    \bibitem{lecture} Peter W.
+    \newblock \emph{PeTeX lecture notes}.
+    \newblock Path signatures.
+\end{thebibliography}
+\end{verbatim}
+    See the companion notes~\cite{lecture}.\footnote{Build the notes with \texttt{latexmk lecture.tex}.}
+    \footnotesize
+    \begin{thebibliography}{1}
+        \bibitem{lecture} Peter W.
+        \newblock \emph{PeTeX lecture notes}.
+        \newblock Path signatures.
+    \end{thebibliography}
+\end{frame}
+
+% === Optional Chinese section ===
+% A plain frame hides the English footer. Use block for custom Chinese headings.
+\section*{中文示例}
+\begin{frame}[plain]{路径签名}
+    \framesubtitle{移动的先后顺序}
+    三条路径都从原点出发，到达 $(2,1)$。它们的一阶签名相同。
+    \DemoPaths
+    \begin{block}{二阶系数}
+        向上移动时，路径已经向右走了多远？
+        \[
+            S(P)^{12}_{0,1}=\int_0^1(P_t^1-P_0^1)\,dP_t^2.
+        \]
+    \end{block}
+    \begin{itemize}
+        \item 沿直线 $X_t=(2t,t)$ 前进，积分为 $1$。
+        \item 路径 $Y$ 先向右再向上，积分为 $2$。
+        \item 路径 $Z$ 先向上再向右，积分为 $0$。
+    \end{itemize}
+\end{frame}
+
+\end{document}

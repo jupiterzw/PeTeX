@@ -1,0 +1,305 @@
+% PeTeX | worksheet | XeLaTeX
+% Keep sheet.tex, sheet.sty and .latexmkrc together. Run: latexmk sheet.tex
+% Save as UTF-8. The style uses Palatino and STFangsong.
+% To write a new document, keep this preamble and one \PeTeXTitle per topic.
+% Copy the content patterns you need. Remove the guide, palette and unused pages.
+% Keep typography and colour definitions in sheet.sty. No shared style is needed.
+% Write English by default. The optional Chinese section is isolated at the end.
+% Statement names (shared counter, optional [Title], append * to omit numbering):
+%   theorem, lemma, corollary, proposition, fact, remark, problem, solution,
+%   definition, definitions, example, examples.
+% Unnumbered: \begin{block}{Title} ... \end{block}, \begin{proof}[Heading] ... \end{proof}.
+\documentclass[a4paper,12pt]{article}
+\usepackage{sheet}
+\usepackage{tikz} % Path diagrams
+\renewcommand{\CJKttdefault}{\CJKrmdefault} % Use the same CJK font in code samples.
+
+% Four editable fields. Replace any value with text or {}.
+\fancyhead[L]{Worksheet}
+\fancyhead[R]{\PeTeXAuthor}
+\fancyfoot[L]{\PeTeXTopic}
+\fancyfoot[R]{\thepage}
+
+% Demo only. Keep this drawing with the path examples that call \DemoPaths.
+\newcommand{\DemoPaths}{%
+    \begin{center}
+        \begin{tikzpicture}[scale=1.45,>=stealth]
+            \foreach \offset/\name/\ink/\route in {
+                0/X/PeTeXExample/{(0,0) -- (2,1)},
+                3.5/Y/PeTeXDefinition/{(0,0) -- (2,0) -- (2,1)},
+                7/Z/PeTeXFact/{(0,0) -- (0,1) -- (2,1)}} {
+                \begin{scope}[xshift=\offset cm]
+                    \draw[PeTeXText!25,thin,dashed] (0,0) rectangle (2,1);
+                    \fill[\ink] (0,0) circle (1.7pt);
+                    \draw[\ink,->,line width=1.4pt] \route;
+                    \node[below,PeTeXText] at (1,-.08) {$\name$};
+                \end{scope}
+            }
+        \end{tikzpicture}
+    \end{center}%
+}
+
+\begin{document}
+
+% === Guide | remove this page when reusing the template ===
+\PeTeXTitle{PeTeX worksheet}{Peter W.}
+
+\section*{Start a new worksheet}
+Keep \texttt{sheet.tex}, \texttt{sheet.sty} and \texttt{.latexmkrc} together.
+Run \verb|latexmk sheet.tex| with XeLaTeX to produce \texttt{build/sheet.pdf}.
+Keep the preamble and replace the body with your questions.
+\begin{verbatim}
+\PeTeXTitle{Path signatures}{Peter W.}
+\section*{Short questions}
+\begin{enumerate}
+    \item List the words of length two over $\{1,2\}$.
+    \answerspace{1.5cm}
+\end{enumerate}
+\end{verbatim}
+\section*{Running headers and footers}
+Edit these four fields above \verb|\begin{document}|. Put literal text inside the
+braces to fix a field, or leave the braces empty to clear it.
+\begin{center}
+    \renewcommand{\arraystretch}{1.23}
+    \begin{tabular}{@{}ll@{}}
+        \textbf{Position} & \textbf{Source}\\
+        Top left     & \verb|\fancyhead[L]{Worksheet}|\\
+        Top right    & \verb|\fancyhead[R]{\PeTeXAuthor}|\\
+        Bottom left  & \verb|\fancyfoot[L]{\PeTeXTopic}|\\
+        Bottom right & \verb|\fancyfoot[R]{\thepage}|
+    \end{tabular}
+\end{center}
+Use \verb|\newpage| before the next \verb|\PeTeXTitle{topic}{author}|.
+The two arguments update the topic and author for subsequent pages.
+
+\section*{Plan the writing space}
+\begin{itemize}
+    \item Put each question after \verb|\item|. Nest another \verb|enumerate|
+          for lettered parts. Use \verb|itemize| for unnumbered hints.
+    \item Place \verb|\answerspace{2cm}| after a prompt. The length sets
+          the blank space above a ruled line. Omit it for oral questions.
+    \item Write \verb|\item\label{q:order}| to label a question.
+          Use \verb|\ref{q:order}| to print its number in the answer key.
+    \item Print just the practice page for students. The answer key, environment
+          examples and palette each start on a fresh page.
+\end{itemize}
+
+% === Student copy | keep this page for a printable worksheet ===
+\newpage
+\PeTeXTitle{Path signatures}{Peter W.}
+
+\section*{Practice}
+Three paths go from $(0,0)$ to $(2,1)$ on $[0,1]$. Let $X_t=(2t,t)$.
+Path $Y$ moves right first and $Z$ moves up first. Write $S^I(P)=S(P)^I_{0,1}$.
+\DemoPaths
+\begin{enumerate}
+    \item List the words on the alphabet $\{1,2\}$ at each level.
+    \begin{enumerate}
+        \item Levels zero and one
+        \item Level two
+    \end{enumerate}
+    \answerspace{1.3cm}
+    \item Find $(S^1(P),S^2(P))$ for each path $P$. Can you identify the route
+          using only these two numbers?
+    \answerspace{1.6cm}
+    \item\label{q:order} Compute $S^{12}$ for all three paths. During which part of
+          each path does the second coordinate change?
+          \[
+              S^{12}(P)=\int_0^1 (P_t^1-P_0^1)\,dP_t^2.
+          \]
+    \answerspace{2.4cm}
+    \item Use the shuffle identity $S^{12}+S^{21}=S^1S^2$ to find $S^{21}$
+          for each path. Which pairs of coefficients exchange values if you
+          switch the order of the two moves?
+    \answerspace{2cm}
+\end{enumerate}
+
+% === Teacher copy | remove this page before distributing the questions ===
+\newpage
+\PeTeXTitle{Answer key}{Peter W.}
+\section*{Path signatures}
+% A new enumerate starts at 1. The theorem counter is separate.
+\begin{enumerate}
+    \item Each letter selects a coordinate. Word length determines the level.
+    \begin{enumerate}
+        \item Level zero has the empty word $\emptyset$. Level one has $1$ and $2$.
+        \item Level two has $11,12,21,22$. The order of the letters matters.
+    \end{enumerate}
+    \item All three first levels equal $(2,1)$ because
+          $S^i(P)=P_1^i-P_0^i$. This displacement alone cannot identify a route.
+    \item The integral in question~\ref{q:order} weights each upward step by the
+          horizontal distance already travelled.
+    \begin{itemize}
+        \item On $X$, both coordinates change throughout. The integral is
+              $\int_0^1 2t\,dt=1$.
+        \item On $Y$, the path rises one unit at horizontal position $2$, giving $2$.
+        \item On $Z$, it rises one unit at horizontal position $0$, giving $0$.
+    \end{itemize}
+    \item Since $S^1S^2=2$, subtract each result in question~\ref{q:order} from $2$.
+          Switching the order of the moves swaps the two entries for $Y$ and $Z$.
+    \begin{center}
+        \renewcommand{\arraystretch}{1.25}
+        \begin{tabular}{lccc}
+            \textbf{Route} & $S^{12}$ & $S^{21}$ & $S^{12}+S^{21}$\\
+            \hline
+            $X$ (straight)    & 1 & 1 & 2\\
+            $Y$ (right first) & 2 & 0 & 2\\
+            $Z$ (up first)    & 0 & 2 & 2
+        \end{tabular}
+    \end{center}
+\end{enumerate}
+
+\section*{A worked question}
+Use \verb|problem| and \verb|solution| for a worked pair. A star omits the
+counter, and the optional title identifies the task.
+\begin{problem*}[Translation]
+    Slide the entire route $Y$ three units to the right. Does $S^{12}$ change?
+\end{problem*}
+\begin{solution*}
+    The new horizontal displacement during the rise is $5-3=2$. The vertical
+    increment is still $1$, so the coefficient remains $2$.
+\end{solution*}
+
+% === Environment reference | all 12 theorem names plus block and proof ===
+% Syntax: \begin{lemma}[Optional name] ... \end{lemma}
+%         \begin{lemma*}[Optional name] ... \end{lemma*}
+\newpage
+\PeTeXTitle{Theorem environments}{Peter W.}
+The twelve statement types below share a counter. Add \verb|*| to both tags to
+omit numbering. Use the lowercase heading as the environment name. Add \verb|[Title]| for an optional name. Blocks and proofs are unnumbered.
+\begin{verbatim}
+\begin{block}{Title} ... \end{block}
+\begin{proof}[Direct proof] ... \end{proof}
+\end{verbatim}
+\begin{block}{Setting}
+    Let $X$ be a piecewise linear path in the plane on $[0,1]$.
+\end{block}
+\begin{definition}[Word]\label{def:word}
+    A word is an ordered list of coordinate indices from $\{1,2\}$.
+\end{definition}
+\begin{example}
+    By Definition~\ref{def:word}, $12$ and $21$ are distinct words of length two.
+\end{example}
+\begin{definitions}
+    Level $k$ groups words of length $k$. Truncation at $k$ keeps levels $0$ through $k$.
+\end{definitions}
+\begin{examples*}
+    Level zero contains $\emptyset$. Level two contains $11,12,21,22$.
+\end{examples*}
+\begin{fact}
+    The empty word has coefficient $S(X)^{\emptyset}_{0,1}=1$.
+\end{fact}
+\begin{lemma}
+    For a straight path $X_t=tx$, the integrand for word $i_1\ldots i_k$ is constant.
+\end{lemma}
+\begin{theorem}[Straight path]\label{thm:line}
+    If $X_t=tx$, then $S(X)_{0,1}^{i_1\ldots i_k}=x^{i_1}\cdots x^{i_k}/k!$.
+\end{theorem}
+\begin{proof}
+    Substitute $dX_t^i=x^i\,dt$ and use the volume $1/k!$ of $0<t_1<\cdots<t_k<1$.
+\end{proof}
+\begin{corollary}
+    For a straight path, the words $12$ and $21$ have equal coefficients.
+\end{corollary}
+\begin{proposition}
+    Translating the path by a constant vector leaves every coefficient unchanged.
+\end{proposition}
+\begin{remark*}
+    Translation preserves all the differentials because $d(X+h)=dX$ for constant $h$.
+\end{remark*}
+\begin{problem}
+    For $X_t=(2t,t)$, what is the coefficient of the word $112$?
+\end{problem}
+\begin{solution*}
+    Theorem~\ref{thm:line} gives $S(X)^{112}_{0,1}=2\cdot2\cdot1/3!=2/3$.
+\end{solution*}
+
+% === Colour reference | safe to delete with the helper below ===
+\newpage
+\PeTeXTitle{Colour reference}{Peter W.}
+These swatches show the colours in \texttt{sheet.sty}. To change a colour for the
+whole document, edit its six-digit HTML value in the style's \verb|\definecolor| command.
+% Demo-only helper. Read the active xcolor value so the table follows style edits.
+\newcommand{\DemoColour}[2]{%
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.3pt}%
+     \fcolorbox{PeTeXMuted}{#1}{\rule{0pt}{1.1ex}\hspace{1.6em}}} &
+    \texttt{#1} &
+    \convertcolorspec{named}{#1}{HTML}\DemoHex\texttt{\#\DemoHex} &
+    #2\\
+}
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.45}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+        & \textbf{Colour name} & \textbf{HEX} & \textbf{Use}\\
+        \hline
+        \DemoColour{PeTeXTitle}{Titles, theorems and list labels}
+        \DemoColour{PeTeXText}{Body, running fields and rules}
+        \DemoColour{PeTeXBackground}{Paper}
+        \DemoColour{PeTeXMuted}{Proofs and answer lines}
+        \DemoColour{PeTeXAccent}{Optional highlights}
+        \DemoColour{PeTeXSecondary}{Optional secondary text}
+        \hline
+        \DemoColour{PeTeXBlock}{Blocks, problems and solutions}
+        \DemoColour{PeTeXDefinition}{Definition and definitions}
+        \DemoColour{PeTeXExample}{Example and examples}
+        \DemoColour{PeTeXLemma}{Lemma}
+        \DemoColour{PeTeXCorollary}{Corollary}
+        \DemoColour{PeTeXFact}{Fact}
+        \DemoColour{PeTeXProposition}{Proposition}
+        \DemoColour{PeTeXRemark}{Remark}
+    \end{tabular*}
+\end{center}
+
+\section*{Apply a colour locally}
+\verb|\textcolor{PeTeXAccent}{Key step}| produces \textcolor{PeTeXAccent}{Key step}.
+For a longer passage, group the colour switch with its text.
+\begin{verbatim}
+{\color{PeTeXSecondary}Read the letters in time order.}
+\end{verbatim}
+{\color{PeTeXSecondary}Read the letters in time order.}
+
+\section*{Copy a statement}
+\begin{verbatim}
+\begin{theorem}[Translation]\label{thm:shift}
+    A constant shift preserves the signature.
+\end{theorem}
+\begin{example*}
+    By Theorem~\ref{thm:shift}, $S(X+h)=S(X)$ for constant $h$.
+\end{example*}
+\end{verbatim}
+Keep labels unique. A starred statement has no number of its own to cite.
+
+% Optional extension in the preamble, after loading the style:
+% \PeTeXTheorem{claim}{Claim}{PeTeXLemma} creates claim and claim*.
+
+% === Optional Chinese section ===
+% Use UTF-8 text directly. Keep the answer spaces after the relevant prompts.
+\newpage
+\fancyhead[L]{数学练习}
+\fancyhead[R]{路径签名}
+\PeTeXTitle{路径签名与移动顺序}{}
+
+\section*{读图与计算}
+三条路径都从 $(0,0)$ 出发，到达 $(2,1)$。路径 $X_t=(2t,t)$ 是一条直线，路径 $Y$ 先向右再向上，路径 $Z$ 先向上再向右。记 $S^I(P)=S(P)^I_{0,1}$。
+\DemoPaths
+\begin{enumerate}
+    \item 用坐标编号 $1$ 和 $2$ 组成下列各阶签名的索引。
+    \begin{enumerate}
+        \item 写出零阶和一阶的全部索引。
+        \item 写出二阶的全部索引。
+    \end{enumerate}
+    \answerspace{1.3cm}
+    \item 分别计算三条路径的一阶签名。仅凭一阶签名能区分这三条路径吗？请说明理由。
+    \answerspace{1.6cm}
+    \item 观察每条路径向上移动时的水平位移，利用下式分别计算二阶系数。
+    \[
+        S^{12}(P)=\int_0^1(P_t^1-P_0^1)\,dP_t^2.
+    \]
+    \answerspace{2.4cm}
+    \item 利用恒等式 $S^{12}+S^{21}=S^1S^2$ 求出三条路径各自的 $S^{21}$。
+          交换向右和向上的顺序后，两个二阶系数发生了什么变化？
+    \answerspace{2cm}
+\end{enumerate}
+
+\end{document}
