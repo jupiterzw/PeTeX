@@ -1,0 +1,13 @@
+% !TeX recipe = PeTeX: latexmk (.latexmkrc)
+\documentclass[aspectratio=43]{beamer}
+\usepackage{beamer}
+\input{lesson.tex}
+
+\title[\LessonShortTitle]{\LessonTitle}
+\author{\LessonAuthor}
+\date{}
+
+\begin{document}
+\PeTeXTitlePage
+\input{slides.tex}
+\end{document}

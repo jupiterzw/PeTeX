@@ -1,0 +1,174 @@
+% !TeX root = ../examples/beamer.tex
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamer}[2026/12/14 PeTeX bilingual slides]
+
+% Fonts: T1 text families, Euler math and STFangsong for Chinese.
+\PassOptionsToPackage{no-math}{fontspec}
+\RequirePackage{xeCJK}
+% Keep Chinese upright when surrounding text is italic.
+\setCJKmainfont[
+    AutoFakeBold=4, ItalicFont=STFangsong,
+    BoldItalicFont=STFangsong, BoldItalicFeatures={FakeBold=4}
+]{STFangsong}
+\renewcommand{\CJKsfdefault}{\CJKrmdefault}
+\renewcommand{\CJKttdefault}{\CJKrmdefault}
+\RequirePackage[default,type1]{sourcesanspro}
+\RequirePackage{courier}
+\RequirePackage{eulervm}
+\useinnertheme{tcolorbox}
+
+% === PeTeX palette: edit the six-digit HTML values here ===
+% Page, headings and lists
+\definecolor{PeTeXBackground}{HTML}{FDF6E3}
+\definecolor{PeTeXText}{HTML}{073642}       % Body, header band, footer and rule
+\definecolor{PeTeXHeaderText}{HTML}{EEE8D5}
+\definecolor{PeTeXMarker}{HTML}{93A1A1}     % Proofs and end markers
+\definecolor{PeTeXAlert}{HTML}{DC322F}      % Cover title, progress bar, alerts, theorems and list labels
+
+% Block headings and their left rules
+\definecolor{PeTeXBlock}{HTML}{073642}
+\definecolor{PeTeXDefinition}{HTML}{65752B}
+\definecolor{PeTeXExample}{HTML}{356D93}
+\definecolor{PeTeXLemma}{HTML}{88681F}
+\definecolor{PeTeXCorollary}{HTML}{337B73}
+\definecolor{PeTeXFact}{HTML}{A64D2F}
+\definecolor{PeTeXProposition}{HTML}{A34770}
+\definecolor{PeTeXRemark}{HTML}{626393}
+
+% References
+\definecolor{PeTeXReferenceNote}{HTML}{839496}
+\definecolor{PeTeXReferenceLocation}{HTML}{586E75}
+
+% Assign colours directly to Beamer elements.
+\setbeamercolor{normal text}{fg=PeTeXText,bg=PeTeXBackground}
+\setbeamercolor{frametitle}{fg=PeTeXHeaderText,bg=PeTeXText}
+\setbeamercolor{progress bar}{fg=PeTeXAlert,bg=PeTeXMarker!35!PeTeXBackground}
+\setbeamercolor{title}{fg=PeTeXAlert}
+\setbeamercolor{alerted text}{fg=PeTeXAlert}
+\setbeamercolor{item}{fg=PeTeXAlert}
+\setbeamercolor{description item}{fg=PeTeXMarker}
+\setbeamercolor{section in toc}{fg=PeTeXText}
+\setbeamercolor{footline}{fg=PeTeXText}
+\setbeamercolor{bibliography item}{fg=PeTeXReferenceNote}
+\setbeamercolor{bibliography entry author}{fg=PeTeXText}
+\setbeamercolor{bibliography entry title}{fg=PeTeXText}
+\setbeamercolor{bibliography entry location}{fg=PeTeXReferenceLocation}
+\setbeamercolor{bibliography entry note}{fg=PeTeXReferenceNote}
+
+\setbeamercolor{block title}{fg=PeTeXBlock}
+\setbeamercolor{block title alerted}{fg=PeTeXAlert}
+\setbeamercolor{block title example}{fg=PeTeXExample}
+% Both forms use the same heading and rule colour.
+\newcommand{\PeTeXTheoremColor}[2]{%
+    \AtBeginEnvironment{#1}{\setbeamercolor{block title}{fg=#2}}%
+    \AtBeginEnvironment{#1*}{\setbeamercolor{block title}{fg=#2}}%
+}
+\PeTeXTheoremColor{definition}{PeTeXDefinition}
+\PeTeXTheoremColor{definitions}{PeTeXDefinition}
+\PeTeXTheoremColor{theorem}{PeTeXAlert}
+\PeTeXTheoremColor{lemma}{PeTeXLemma}
+\PeTeXTheoremColor{corollary}{PeTeXCorollary}
+\PeTeXTheoremColor{fact}{PeTeXFact}
+\PeTeXTheoremColor{proposition}{PeTeXProposition}
+\PeTeXTheoremColor{remark}{PeTeXRemark}
+\AtBeginEnvironment{proof}{\setbeamercolor{block title}{fg=PeTeXMarker}}
+
+% === Progress below the frame title ===
+\addtobeamertemplate{frametitle}{}{%
+    \nointerlineskip
+    \begin{beamercolorbox}[wd=\paperwidth]{progress bar}
+        % The total is still unknown on the first run.
+        \edef\totalframes{\fpeval{max(1,\insertframenumber,\inserttotalframenumber)}}%
+        \rule{\dimexpr\paperwidth*\insertframenumber/\totalframes\relax}{.7pt}%
+    \end{beamercolorbox}%
+}
+
+% === Typography and lists ===
+\setlength{\parskip}{.5\baselineskip}
+\setbeamerfont*{title}{size=\Large}
+\setbeamerfont*{subtitle}{size=\normalsize}
+\setbeamerfont{frametitle}{family=\ttfamily,series=\bfseries}
+\setbeamerfont*{framesubtitle}{family=\ttfamily,series=\bfseries,shape=\upshape,size=\small}
+% In formulas, alert changes only the colour.
+\setbeamerfont*{alerted text}{series={\ifmmode\else\bfseries\itshape\fi}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{sections/subsections in toc}[sections numbered]
+\setbeamertemplate{itemize item}{$\bullet$}
+\setbeamertemplate{itemize subitem}{$\circ$}
+\setbeamertemplate{itemize subsubitem}{-}
+\setbeamertemplate{enumerate subitem}{\alph{enumii}.}
+\setbeamertemplate{enumerate subsubitem}{\roman{enumiii}.}
+\setbeamertemplate{bibliography item}[text]
+% Keep wrapped notes aligned and reserve the final line's depth.
+\setbeamertemplate{footnote}{%
+    \noindent\makebox[.3em][r]{\insertfootnotemark}%
+    \parbox[t]{.99\linewidth}{\insertfootnotetext}\par\vspace{0pt}}
+
+% === Theorems: share Beamer's counter, skip it entirely for starred forms ===
+\setbeamertemplate{theorems}[numbered]
+\theoremstyle{plain}
+\newtheorem*{theorem*}{\translate{Theorem}}
+\newtheorem*{lemma*}{\translate{Lemma}}
+\newtheorem*{corollary*}{\translate{Corollary}}
+\newtheorem*{fact*}{\translate{Fact}}
+\newtheorem*{problem*}{\translate{Problem}}
+\newtheorem*{solution*}{\translate{Solution}}
+\theoremstyle{definition}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem*{proposition*}{Proposition}
+\newtheorem*{remark*}{Remark}
+\newtheorem*{definition*}{\translate{Definition}}
+\newtheorem*{definitions*}{\translate{Definitions}}
+\theoremstyle{example}
+\newtheorem*{example*}{\translate{Example}}
+\newtheorem*{examples*}{\translate{Examples}}
+\theoremstyle{plain}
+\addtobeamertemplate{theorem begin}{\normalfont}{}
+\setbeamertemplate{qed symbol}{\textcolor{PeTeXMarker}{$\blacksquare$}}
+
+% === Blocks: the rule follows the heading colour ===
+\setbeamerfont*{block title}{family=\ttfamily,series=\bfseries,shape=\upshape,size=\normalsize}
+\tcbsetforeverylayer{
+    size=tight,top=2mm,bottom=.5mm,
+    colback=PeTeXBackground,colbacktitle=PeTeXBackground,
+    borderline west={2pt}{-2mm}{tcbcoltitle}
+}
+
+% === Cover ===
+\newcommand{\PeTeXLinks}{}
+\newcommand{\PeTeXLink}[2]{\appto\PeTeXLinks{\href{#1}{#2}\quad}}
+\NewDocumentCommand{\site}{o m}{\PeTeXLink{\IfValueTF{#1}{#1}{#2}}{#2}}
+\NewDocumentCommand{\email}{o m}{\PeTeXLink{mailto:\IfValueTF{#1}{#1}{#2}}{#2}}
+\newcommand{\github}[1]{\PeTeXLink{https://github.com/#1}{#1}}
+\newcommand{\twitter}[1]{\PeTeXLink{https://x.com/#1}{@#1}}
+\setbeamertemplate{title page}{%
+    \inserttitlegraphic\par
+    \ttfamily\bfseries
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+    {\usebeamerfont{subtitle}\insertsubtitle\par}
+    {\usebeamerfont{date}\insertdate\par}
+    \bigskip
+    {\usebeamerfont{author}\insertauthor\par}
+    {\usebeamerfont{institute}\insertinstitute\par}
+    {\scriptsize\PeTeXLinks\par}}
+\newcommand{\PeTeXTitlePage}{\frame[plain]{\titlepage}}
+
+% === Three-column footer ===
+% Older decks may still pass [footer]. It is now the default.
+\DeclareOption{footer}{}
+\ProcessOptions\relax
+\setbeamerfont{footline}{family=\ttfamily,series=\bfseries,size=\scriptsize}
+\setbeamertemplate{footline}{%
+    \begin{beamercolorbox}[wd=\paperwidth,center]{footline}
+        \begin{minipage}{\dimexpr\paperwidth-2cm\relax}
+            \rule{\linewidth}{.4pt}\par
+            \vspace{1.5pt}\noindent
+            \makebox[.33333\linewidth][l]{\insertshortauthor}%
+            \makebox[.33333\linewidth][c]{\insertshorttitle}%
+            \makebox[.33333\linewidth][r]{\insertframenumber\,/\,\inserttotalframenumber}\par
+            \vspace{7.5pt}%
+        \end{minipage}%
+    \end{beamercolorbox}%
+}
+\endinput

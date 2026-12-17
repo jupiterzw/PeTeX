@@ -1,0 +1,29 @@
+{
+    "latex-workshop.latex.outDir": "%DIR%/../build",
+    "latex-workshop.latex.recipe.default": "first",
+    "latex-workshop.latex.recipes": [
+        {
+            "name": "PeTeX: latexmk (.latexmkrc)",
+            "tools": [
+                "petex-latexmk"
+            ]
+        }
+    ],
+    "latex-workshop.latex.tools": [
+        {
+            "name": "petex-latexmk",
+            "command": "latexmk",
+            "args": [
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-halt-on-error",
+                "%DOC%"
+            ]
+        }
+    ],
+    "files.associations": {
+        "*.sty": "latex"
+    },
+    "editor.colorDecorators": true
+}

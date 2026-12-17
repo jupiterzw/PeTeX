@@ -1,0 +1,324 @@
+% !TeX recipe = PeTeX: latexmk (.latexmkrc)
+% PeTeX | lecture notes | XeLaTeX
+% From the PeTeX repository root, run latexmk examples/lecture.tex.
+% Save as UTF-8. The style uses Palatino and STFangsong.
+% To write a new document, keep this preamble and one \PeTeXTitle per topic.
+% Copy the content patterns you need. Remove the guide, palette and unused pages.
+% Keep typography and colour definitions in lecture.sty.
+% Write English by default. The optional Chinese section is isolated at the end.
+% Statement names (shared counter, optional [Title], append * to omit numbering):
+%   theorem, lemma, corollary, proposition, fact, remark, problem, solution,
+%   definition, definitions, example, examples.
+% Unnumbered: \begin{block}{Title} ... \end{block}, \begin{proof}[Heading] ... \end{proof}.
+\documentclass[a4paper,12pt]{article}
+\usepackage{lecture}
+\usepackage{multiplechoice}
+\usepackage{tikz} % Path diagrams
+\renewcommand{\CJKttdefault}{\CJKrmdefault} % Use the same CJK font in code samples.
+
+\newcommand{\LessonAuthor}{\href{https://www.jupiterzw.com}{Peter W.}}
+\hypersetup{pdfauthor={\LessonAuthor}}
+% Four editable fields. Replace any value with text or {}.
+\fancyhead[L]{Lecture notes}
+\fancyhead[R]{\PeTeXAuthor}
+\fancyfoot[L]{\PeTeXTopic}
+\fancyfoot[R]{\thepage}
+
+% Demo only. Keep this drawing with the path examples that call \DemoPaths.
+\newcommand{\DemoPaths}{%
+    \begin{center}
+        \begin{tikzpicture}[scale=1.45,>=stealth]
+            \foreach \offset/\name/\ink/\route in {
+                0/X/PeTeXExample/{(0,0) -- (2,1)},
+                3.5/Y/PeTeXDefinition/{(0,0) -- (2,0) -- (2,1)},
+                7/Z/PeTeXFact/{(0,0) -- (0,1) -- (2,1)}} {
+                \begin{scope}[xshift=\offset cm]
+                    \draw[PeTeXText!25,thin,dashed] (0,0) rectangle (2,1);
+                    \fill[\ink] (0,0) circle (1.7pt);
+                    \draw[\ink,->,line width=1.4pt] \route;
+                    \node[below,PeTeXText] at (1,-.08) {$\name$};
+                \end{scope}
+            }
+        \end{tikzpicture}
+    \end{center}%
+}
+
+\begin{document}
+
+% === Guide | remove this page when reusing the template ===
+\PeTeXTitle{PeTeX lecture notes}{\LessonAuthor}
+
+\section*{Start a new lecture}
+In a new lesson, write in \texttt{notes.tex} and set the title in \texttt{metadata.tex}.
+Run \texttt{latexmk} to build \texttt{build/lecture.pdf}.
+A short lesson in \texttt{notes.tex} can start like this.
+\begin{verbatim}
+\section{Words and levels}
+\begin{definition}[Word]\label{def:letter}
+    A word is an ordered list of coordinate indices.
+\end{definition}
+\end{verbatim}
+\section*{Running headers and footers}
+PeTeX fills these fields automatically. To change the layout, edit \texttt{petex/lecture.tex}.
+Leave the braces empty to clear a field.
+\begin{center}
+    \renewcommand{\arraystretch}{1.23}
+    \begin{tabular}{@{}ll@{}}
+        \textbf{Position} & \textbf{Source}\\
+        Top left     & \verb|\fancyhead[L]{Lecture notes}|\\
+        Top right    & \verb|\fancyhead[R]{\PeTeXAuthor}|\\
+        Bottom left  & \verb|\fancyfoot[L]{\PeTeXTopic}|\\
+        Bottom right & \verb|\fancyfoot[R]{\thepage}|
+    \end{tabular}
+\end{center}
+Use \verb|\newpage| before the next \verb|\PeTeXTitle{topic}{author}|.
+The two arguments update the topic and author for subsequent pages.
+
+\section*{Choose the structure}
+\begin{itemize}
+    \item Use \verb|\section{...}| for numbered topics, \verb|\subsection{...}| for
+          smaller steps and \verb|\section*{...}| for unnumbered headings.
+    \item Use \verb|\emph{...}| for emphasis, \verb|\textbf{...}| for a key term
+          and \verb|\texttt{...}| for a command or file name.
+    \item Use \verb|Definition~\ref{def:letter}| to cite the sample definition.
+          Give each numbered statement a unique label. Let latexmk resolve references.
+    \item Use \verb|$...$| for inline mathematics and \verb|\[...\]| for a display.
+          Use \verb|equation| with \verb|\label| and \verb|\eqref| to cite a numbered equation.
+\end{itemize}
+
+% === Worked lecture | copy this page for a short lesson ===
+\newpage
+\PeTeXTitle{Path signatures}{\LessonAuthor}
+
+\section{Three routes with the same endpoints}
+From $(0,0)$ to $(2,1)$, path $X_t=(2t,t)$ goes straight, $Y$ moves right first and $Z$ moves up first. Which coefficients tell them apart?
+\DemoPaths
+\begin{definition}[Signature coefficients]\label{def:coeff}
+    For a piecewise linear path $P$ on $[0,1]$, the signature collects the iterated
+    integrals indexed by words of coordinate indices. Write $S^I(P)=S(P)^I_{0,1}$.
+    \[
+        S^\emptyset(P)=1,\qquad
+        S^{i_1\ldots i_k}(P)=
+        \int_{0<t_1<\cdots<t_k<1} dP_{t_1}^{i_1}\cdots dP_{t_k}^{i_k}.
+    \]
+\end{definition}
+
+\subsection{Level one measures displacement}
+\begin{proposition}\label{prop:level}
+    All three paths have first level $(2,1)$.
+\end{proposition}
+\begin{proof}
+    For a single letter $i$, Definition~\ref{def:coeff} gives
+    $S^i(P)=\int_0^1 dP_t^i=P_1^i-P_0^i$. The endpoints agree for all three paths.
+\end{proof}
+
+\section{Level two records order}
+The coefficient $S^{12}$ weights each vertical increment by the horizontal
+displacement accumulated so far. On the straight path,
+\begin{equation}\label{eq:straight}
+    \begin{aligned}
+        S^{12}(X)&=\int_0^1 (X_t^1-X_0^1)\,dX_t^2\\
+                 &=\int_0^1 2t\,dt=1.
+    \end{aligned}
+\end{equation}
+\begin{example*}[Two routes with a corner]
+    \begin{enumerate}
+        \item On $Y$, all the upward motion occurs at horizontal position $2$.
+              Hence $S^{12}(Y)=2$.
+        \item On $Z$, all the upward motion occurs at horizontal position $0$.
+              Hence $S^{12}(Z)=0$.
+    \end{enumerate}
+\end{example*}
+Equation~\eqref{eq:straight} gives the third value. The three routes in Proposition~\ref{prop:level} are distinct at level two.
+
+% === Environment reference | all 12 theorem names plus block and proof ===
+% Syntax: \begin{lemma}[Optional name] ... \end{lemma}
+%         \begin{lemma*}[Optional name] ... \end{lemma*}
+\newpage
+\PeTeXTitle{Theorem environments}{\LessonAuthor}
+The twelve statement types below share a counter. Add \verb|*| to both tags to
+omit numbering. Use the lowercase heading as the environment name. Add \verb|[Title]| for an optional name. Blocks and proofs are unnumbered.
+\begin{verbatim}
+\begin{block}{Title} ... \end{block}
+\begin{proof}[Direct proof] ... \end{proof}
+\end{verbatim}
+\begin{block}{Setting}
+    Let $X$ be a piecewise linear path in the plane on $[0,1]$.
+\end{block}
+\begin{definition}[Word]\label{def:word}
+    A word is an ordered list of coordinate indices from $\{1,2\}$.
+\end{definition}
+\begin{example}
+    By Definition~\ref{def:word}, $12$ and $21$ are distinct words of length two.
+\end{example}
+\begin{definitions}
+    Level $k$ groups words of length $k$. Truncation at $k$ keeps levels $0$ through $k$.
+\end{definitions}
+\begin{examples*}
+    Level zero contains $\emptyset$. Level two contains $11,12,21,22$.
+\end{examples*}
+\begin{fact}
+    The empty word has coefficient $S(X)^{\emptyset}_{0,1}=1$.
+\end{fact}
+\begin{lemma}
+    For a straight path $X_t=tx$, the integrand for word $i_1\ldots i_k$ is constant.
+\end{lemma}
+\begin{theorem}[Straight path]\label{thm:line}
+    If $X_t=tx$, then $S(X)_{0,1}^{i_1\ldots i_k}=x^{i_1}\cdots x^{i_k}/k!$.
+\end{theorem}
+\begin{proof}
+    Substitute $dX_t^i=x^i\,dt$ and use the volume $1/k!$ of $0<t_1<\cdots<t_k<1$.
+\end{proof}
+\begin{corollary}
+    For a straight path, the words $12$ and $21$ have equal coefficients.
+\end{corollary}
+\begin{proposition}
+    Translating the path by a constant vector leaves every coefficient unchanged.
+\end{proposition}
+\begin{remark*}
+    Translation preserves all the differentials because $d(X+h)=dX$ for constant $h$.
+\end{remark*}
+\begin{problem}
+    For $X_t=(2t,t)$, what is the coefficient of the word $112$?
+\end{problem}
+\begin{solution*}
+    Theorem~\ref{thm:line} gives $S(X)^{112}_{0,1}=2\cdot2\cdot1/3!=2/3$.
+\end{solution*}
+
+% === Multiple-choice questions ===
+\newpage
+\PeTeXTitle{Path signatures: multiple choice}{\LessonAuthor}
+Let \(X\) go straight from \((0,0)\) to \((2,1)\). Let \(Y\) go via \((2,0)\) along straight segments. Write \(P*Q\) for following \(P\) by a translated copy of \(Q\).
+Let \(L=Y*\overleftarrow{X}\), where \(\overleftarrow{X}\) retraces \(X\).
+\subsection*{Chen's identity}
+What is \(S^{121}(Y*X)\)?
+\begin{multiplechoice}
+    \item \(\frac23\)
+    \item \(2\)
+    \item \(\frac83\)
+    \item \(\frac{14}3\)
+    \item \(\frac{20}3\)
+\end{multiplechoice}
+\textbf{Answer E.} Split \(121\) at each possible cut. Chen's identity gives \(\frac23+2\cdot1+2\cdot2+0=\frac{20}{3}\). The last term vanishes because \(Y\) never moves right after moving up.
+\subsection*{Shuffle multiplicities}
+Which \((a,b)\) makes this true for every polygonal path \(P\)?\\ \(\bigl(S^{12}(P)\bigr)^2=aS^{1212}(P)+bS^{1122}(P)\).
+\begin{multiplechoice}[2]
+    \item \((1,1)\)
+    \item \((2,4)\)
+    \item \((4,2)\)
+    \item \((3,3)\)
+\end{multiplechoice}
+\textbf{Answer B.} Choose two of the four positions for the first copy of \(12\). Two choices give \(1212\), and the other four give \(1122\).
+\subsection*{The log signature of a loop}
+What is the coefficient of the word \(112\) in \(\log S(L)\)?
+\begin{multiplechoice}
+    \item \(-\frac43\)
+    \item \(-\frac23\)
+    \item \(0\)
+    \item \(\frac43\)
+    \item \(2\)
+\end{multiplechoice}
+\textbf{Answer D.} Since \(L\) is closed, \(S(L)-1\) starts at level two. Its square starts at level four, so the cubic term of the logarithm is \(S^{112}(L)=2+2\cdot1+2\cdot(-1)-\frac23=\frac43\).
+\subsection*{Detecting order at level three}
+What changes when we compare \(L*X\) with \(X*L\)?
+\begin{multiplechoice}
+    \item Their displacements differ.
+    \item Their signed areas differ.
+    \item They agree through level two but differ in \(S^{112}\).
+    \item Their signatures agree at every level.
+\end{multiplechoice}
+\textbf{Answer C.} The first level of \(L\) vanishes, so the two products agree through level two. Since \(S^{11}(L)=0\) and \(S^{12}(L)=2-2+1=1\), Chen's identity gives \(S^{112}(X*L)-S^{112}(L*X)=2\cdot1-0\cdot1=2\).
+
+% === Colour reference | safe to delete with the helper below ===
+\newpage
+\PeTeXTitle{Colour reference}{\LessonAuthor}
+These swatches show the colours in \texttt{lecture.sty}. To change a colour for the
+whole document, edit its six-digit HTML value in the style's \verb|\definecolor| command.
+% Demo-only helper. Read the active xcolor value so the table follows style edits.
+\newcommand{\DemoColour}[2]{%
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{.3pt}%
+     \fcolorbox{PeTeXMuted}{#1}{\rule{0pt}{1.1ex}\hspace{1.6em}}} &
+    \texttt{#1} &
+    \convertcolorspec{named}{#1}{HTML}\DemoHex\texttt{\#\DemoHex} &
+    #2\\
+}
+\begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.45}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+        & \textbf{Colour name} & \textbf{HEX} & \textbf{Use}\\
+        \hline
+        \DemoColour{PeTeXTitle}{Titles, theorems and list labels}
+        \DemoColour{PeTeXText}{Body, running fields and rules}
+        \DemoColour{PeTeXBackground}{Paper}
+        \DemoColour{PeTeXMuted}{Proofs and end markers}
+        \DemoColour{PeTeXAccent}{Optional highlights}
+        \DemoColour{PeTeXSecondary}{Optional secondary text}
+        \hline
+        \DemoColour{PeTeXBlock}{Blocks, problems and solutions}
+        \DemoColour{PeTeXDefinition}{Definition and definitions}
+        \DemoColour{PeTeXExample}{Example and examples}
+        \DemoColour{PeTeXLemma}{Lemma}
+        \DemoColour{PeTeXCorollary}{Corollary}
+        \DemoColour{PeTeXFact}{Fact}
+        \DemoColour{PeTeXProposition}{Proposition}
+        \DemoColour{PeTeXRemark}{Remark}
+    \end{tabular*}
+\end{center}
+
+\section*{Apply a colour locally}
+\verb|\textcolor{PeTeXAccent}{Key step}| produces \textcolor{PeTeXAccent}{Key step}.
+For a longer passage, group the colour switch with its text.
+\begin{verbatim}
+{\color{PeTeXSecondary}Read the letters in time order.}
+\end{verbatim}
+{\color{PeTeXSecondary}Read the letters in time order.}
+
+\section*{Copy a statement}
+\begin{verbatim}
+\begin{theorem}[Translation]\label{thm:shift}
+    A constant shift preserves the signature.
+\end{theorem}
+\begin{example*}
+    By Theorem~\ref{thm:shift}, $S(X+h)=S(X)$ for constant $h$.
+\end{example*}
+\end{verbatim}
+Keep labels unique. A starred statement has no number of its own to cite.
+
+% Optional extension in the preamble, after loading the style:
+% \PeTeXTheorem{claim}{Claim}{PeTeXLemma} creates claim and claim*.
+
+% === Optional Chinese section ===
+% Use UTF-8 text directly. A block accepts a custom heading in any language.
+\newpage
+\fancyhead[L]{数学讲义}
+\fancyhead[R]{路径签名}
+\PeTeXTitle{路径签名如何记录先后顺序}{}
+
+\section*{相同的起点和终点}
+三条路径都从原点出发，到达 $(2,1)$。路径 $X$ 沿直线前进，路径 $Y$ 先向右再向上，路径 $Z$ 先向上再向右。
+\DemoPaths
+\begin{block}{一阶签名}
+    设 $P$ 表示其中任意一条路径，时间区间为 $[0,1]$。一阶签名记录两个方向的位移。
+    \[
+        S^{[1]}(P)_{0,1}=P_1-P_0=(2,1).
+    \]
+    因此，只看一阶签名，无法区分这三条路径。
+\end{block}
+
+\section*{向上移动时，已经向右走了多远？}
+对于这三条路径，每次向上移动时，把竖直方向的增量乘以当时的水平位移，再将这些乘积累加，就得到二阶系数
+\[
+    S(P)_{0,1}^{12}=\int_0^1 (P_t^1-P_0^1)\,dP_t^2.
+\]
+\begin{enumerate}
+    \item 沿直线 $X_t=(2t,t)$ 前进时，水平位移随时间变化，积分为 $\int_0^1 2t\,dt=1$。
+    \item 沿路径 $Y$ 向上移动时，水平位移始终为 $2$，所以积分为 $2$。
+    \item 沿路径 $Z$ 向上移动时，水平位移始终为 $0$，所以积分为 $0$。
+\end{enumerate}
+\begin{block}{想一想}
+    如果把两个坐标的顺序交换，改为计算 $S(P)_{0,1}^{21}$，哪条路径的系数最大？
+    试着从图中直接读出答案。
+\end{block}
+
+\end{document}

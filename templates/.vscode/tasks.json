@@ -1,0 +1,12 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "PeTeX: Build all three PDFs",
+            "type": "shell",
+            "command": "latexmk -interaction=nonstopmode -halt-on-error",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        }
+    ]
+}

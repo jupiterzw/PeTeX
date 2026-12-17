@@ -1,2 +1,2 @@
-$pdf_mode = 5;
-$out_dir = 'build';
+require './examples/.latexmkrc';
+@default_files = map { "examples/$_" } @default_files;

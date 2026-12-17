@@ -1,0 +1,69 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{multiplechoice}[2026/12/15 Responsive multiple-choice lists]
+\RequirePackage{xcolor}
+\providecolor{PeTeXChoiceLabel}{HTML}{DC322F}
+\@ifclassloaded{beamer}
+  {\IfFontExistsTF{Courier}
+     {\newfontface\PeTeXChoiceLabelFont{Courier}}
+     {\newcommand{\PeTeXChoiceLabelFont}{\usefont{T1}{pcr}{m}{n}}}}
+  {\newcommand{\PeTeXChoiceLabelFont}{\bfseries}}
+% \begin{multiplechoice} \item \(1\) \item \(2\) \end{multiplechoice}
+% Optional [2] requests two columns. Wide options reduce the column count.
+\ExplSyntaxOn
+\seq_new:N \l_mc_options_seq
+\dim_new:N \l_mc_widest_dim
+\dim_new:N \l_mc_cell_dim
+\int_new:N \l_mc_columns_int
+\cs_new_protected:Npn \mc_layout:n #1
+  {
+    \dim_zero:N \l_mc_widest_dim
+    \seq_map_inline:Nn \l_mc_options_seq
+      {
+        \hbox_set:Nn \l_tmpa_box { \strut ##1 }
+        \dim_set:Nn \l_mc_widest_dim
+          { \dim_max:nn {\l_mc_widest_dim} {\box_wd:N \l_tmpa_box} }
+      }
+    % Reserve 1.8em for the label and 1em between adjacent choices.
+    \int_set:Nn \l_mc_columns_int
+      { \int_max:nn {1} { \int_min:nn {#1} {\seq_count:N \l_mc_options_seq} } }
+    \bool_while_do:nn
+      {
+        \int_compare_p:n { \l_mc_columns_int > 1 } &&
+        \dim_compare_p:n
+          { (\l_mc_widest_dim + 2.8em) * \l_mc_columns_int > \linewidth + 1em }
+      }
+      {
+        \int_decr:N \l_mc_columns_int
+        % Avoid a lone final option when a more balanced grid fits.
+        \int_compare:nNnT {\l_mc_columns_int} > {2}
+          {
+            \int_compare:nNnT
+              {\int_mod:nn {\seq_count:N \l_mc_options_seq} {\l_mc_columns_int}} = {1}
+              { \int_decr:N \l_mc_columns_int }
+          }
+      }
+    \dim_set:Nn \l_mc_cell_dim
+      { (\linewidth + 1em) / \l_mc_columns_int - 2.8em - .01pt }
+  }
+\NewDocumentEnvironment{multiplechoice}{ O{6} +b }
+  {
+    \seq_set_split:Nnn \l_mc_options_seq {\item} {#2}
+    \seq_pop_left:NN \l_mc_options_seq \l_tmpa_tl
+    \mc_layout:n {#1}
+    \par\addvspace{.55\baselineskip}
+    \setlength{\parskip}{0pt}
+    \seq_map_indexed_inline:Nn \l_mc_options_seq
+      {
+        \int_compare:nNnTF {\int_mod:nn {##1-1} {\l_mc_columns_int}} = {0}
+          {
+            \int_compare:nNnT {##1} > {1} {\par\nobreak\vspace{.38\baselineskip}}
+            \noindent
+          }
+          {\hspace*{1em}}
+        \makebox[1.8em][l]{\textcolor{PeTeXChoiceLabel}{\PeTeXChoiceLabelFont\int_to_Alph:n{##1}.}}
+        \parbox[t]{\l_mc_cell_dim}{\raggedright\strut ##2\strut}
+      }
+    \par
+  }{}
+\ExplSyntaxOff
+\endinput

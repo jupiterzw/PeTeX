@@ -1,0 +1,14 @@
+% !TeX recipe = PeTeX: latexmk (.latexmkrc)
+\documentclass[a4paper,12pt]{article}
+\usepackage{sheet}
+\input{lesson.tex}
+
+\fancyhead[L]{Worksheet}
+\fancyhead[R]{\PeTeXAuthor}
+\fancyfoot[L]{\PeTeXTopic}
+\fancyfoot[R]{\thepage}
+
+\begin{document}
+\PeTeXTitle{\LessonTitle}{\LessonAuthor}
+\input{exercises.tex}
+\end{document}

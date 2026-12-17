@@ -1,0 +1,14 @@
+% !TeX recipe = PeTeX: latexmk (.latexmkrc)
+\documentclass[a4paper,12pt]{article}
+\usepackage{lecture}
+\input{lesson.tex}
+
+\fancyhead[L]{Lecture notes}
+\fancyhead[R]{\PeTeXAuthor}
+\fancyfoot[L]{\PeTeXTopic}
+\fancyfoot[R]{\thepage}
+
+\begin{document}
+\PeTeXTitle{\LessonTitle}{\LessonAuthor}
+\input{notes.tex}
+\end{document}

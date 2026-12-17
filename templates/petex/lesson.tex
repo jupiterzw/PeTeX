@@ -1,0 +1,17 @@
+% Shared setup for all three documents.
+\usepackage{multiplechoice}
+\usepackage{tikz}
+\graphicspath{{../figures/}{../}}
+
+% Read the lesson fields without changing the document class's own commands.
+\newcommand{\LessonShortTitle}{\LessonTitle}
+\begingroup
+    \renewcommand{\title}[1]{\gdef\LessonTitle{#1}}
+    \newcommand{\shorttitle}[1]{\gdef\LessonShortTitle{#1}}
+    \renewcommand{\author}[1]{%
+        \gdef\LessonAuthor{#1}%
+        \ifstrequal{#1}{Peter W.}{\gdef\LessonAuthor{\href{https://www.jupiterzw.com}{#1}}}{}%
+    }
+    \input{metadata.tex}
+\endgroup
+\hypersetup{pdftitle={\LessonTitle},pdfauthor={\LessonAuthor}}
